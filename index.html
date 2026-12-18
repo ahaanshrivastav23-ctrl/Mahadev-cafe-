@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahadev Cafe — Digital Stamp Card</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at top, #291d14 0%, #120d0a 55%, #0a0705 100%);
+      color: #f8f2ea;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(28, 20, 15, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .stamp-slot {
+      transition: all 0.25s ease;
+    }
+    .stamp-active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+      color: #1c140f;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+    .stamp-locked {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .stamp-pulse {
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between px-4 py-6 sm:py-10">
+
+  <!-- Header -->
+  <header class="w-full max-w-md text-center mb-6">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold tracking-wider uppercase mb-3">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+      Digital Loyalty Card
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-amber-50">
+      Mahadev <span class="text-amber-400">Cafe</span>
+    </h1>
+    <p class="text-sm text-amber-100/65 mt-1">Collect 7 daily stamps &amp; unlock a <span class="text-amber-300 font-semibold">Free Burger</span></p>
+  </header>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-md flex-1">
+
+    <!-- Customer Auth / Registration View -->
+    <section id="auth-view" class="glass-card rounded-3xl p-6 sm:p-7">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl mb-3">🍔</div>
+        <h2 class="text-xl font-bold text-amber-50">Welcome Back</h2>
+        <p class="text-xs text-amber-100/60 mt-1">Enter your name and 10-digit mobile number to access your card.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="customer-name" class="block text-xs font-medium text-amber-200/80 mb-1.5">Full Name</label>
+          <input
+            type="text"
+            id="customer-name"
+            required
+            placeholder="Enter your name"
+            class="w-full px-4 py-3 rounded-xl bg-black/40 border border-amber-500/20 text-amber-50 placeholder-amber-100/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm"
+          />
+        </div>
+        <div>
+          <label for="customer-phone" class="block text-xs font-medium text-amber-200/80 mb-1.5">Mobile Number (10 digits)</label>
+          <input
+            type="tel"
+            id="customer-phone"
+            required
+            maxlength="10"
+            pattern="[0-9]{10}"
+            inputmode="numeric"
+            placeholder="9876543210"
+            class="w-full px-4 py-3 rounded-xl bg-black/40 border border-amber-500/20 text-amber-50 placeholder-amber-100/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-sm"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer"
+        >
+          Open My Stamp Card
+        </button>
+      </form>
+    </section>
+
+    <!-- Customer Stamp Card View -->
+    <section id="card-view" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-6">
+        <div class="flex items-start justify-between gap-3 mb-5">
+          <div>
+            <p class="text-xs text-amber-300/80 uppercase tracking-wider font-semibold">Member Card</p>
+            <h2 id="display-name" class="text-xl font-bold text-amber-50 mt-0.5">—</h2>
+            <p id="display-phone" class="text-xs text-amber-100/55">+91 —</p>
+          </div>
+          <button
+            id="logout-btn"
+            class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-amber-100/80 transition cursor-pointer"
+          >
+            Switch
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-5">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-amber-100/70">Progress</span>
+            <span id="progress-text" class="font-bold text-amber-400">0 / 7 Stamps</span>
+          </div>
+          <div class="w-full h-2.5 bg-black/50 rounded-full overflow-hidden border border-white/5">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 7 Stamp Levels Grid -->
+        <div id="stamps-grid" class="grid grid-cols-4 gap-3 mb-5"></div>
+
+        <!-- Daily Status / Free Burger Banner -->
+        <div id="status-banner" class="hidden rounded-2xl p-4 text-center mb-4"></div>
+
+        <!-- Primary Action Button -->
+        <button
+          id="action-btn"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Unlock Stamp
+        </button>
+
+        <p class="text-center text-[11px] text-amber-100/45 mt-3">
+          One stamp per day. Show this screen to the cashier to unlock.
+        </p>
+      </div>
+    </section>
+
+    <!-- Owner Dashboard View -->
+    <section id="owner-view" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-amber-50">Owner Dashboard</h2>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="sync-status" class="text-[11px] text-emerald-300 font-medium">Cloud Live</span>
+            </div>
+          </div>
+          <button
+            id="owner-logout-btn"
+            class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-amber-100/80 cursor-pointer"
+          >
+            Exit
+          </button>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="grid grid-cols-3 gap-2.5 mb-5">
+          <div class="rounded-2xl bg-black/40 border border-amber-500/15 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-amber-100/55">Customers</p>
+            <p id="stat-customers" class="text-xl font-extrabold text-amber-400 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-black/40 border border-amber-500/15 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-amber-100/55">Free Burgers</p>
+            <p id="stat-burgers" class="text-xl font-extrabold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-black/40 border border-amber-500/15 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-amber-100/55">Active Cards</p>
+            <p id="stat-active" class="text-xl font-extrabold text-sky-400 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Customer Search -->
+        <div class="mb-3">
+          <input
+            type="text"
+            id="search-customers"
+            placeholder="Search by name or mobile number..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-amber-50 placeholder-amber-100/35 focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <!-- Customer Directory -->
+        <div class="rounded-2xl bg-black/30 border border-white/10 overflow-hidden mb-5">
+          <div class="px-3.5 py-2 border-b border-white/10 flex justify-between items-center text-[11px] font-semibold uppercase tracking-wider text-amber-100/60">
+            <span>Customer Directory</span>
+            <span id="filtered-count">0</span>
+          </div>
+          <div id="customer-list" class="max-h-64 overflow-y-auto divide-y divide-white/5">
+            <p class="text-center text-xs text-amber-100/40 py-6">No customers registered yet.</p>
+          </div>
+        </div>
+
+        <!-- History Management / Danger Zone -->
+        <div class="rounded-2xl bg-red-950/25 border border-red-500/25 p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-red-300 mb-3">History Management</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button
+              id="btn-delete-all-customers"
+              class="py-2 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-200 text-xs font-semibold transition cursor-pointer"
+            >
+              Delete All Customers
+            </button>
+            <button
+              id="btn-reset-burgers"
+              class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-semibold transition cursor-pointer"
+            >
+              Reset Burger Count
+            </button>
+            <button
+              id="btn-factory-reset"
+              class="py-2 px-3 rounded-xl bg-red-600/80 hover:bg-red-500 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Full Factory Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-md mt-8 flex items-center justify-between text-[11px] text-amber-100/40 px-1">
+    <span>&copy; 2026 Mahadev Cafe</span>
+    <button
+      id="owner-login-open-btn"
+      class="hover:text-amber-400 underline underline-offset-4 transition cursor-pointer"
+    >
+      Owner Login
+    </button>
+  </footer>
+
+  <!-- Password Modal (No Hints Shown) -->
+  <div id="password-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-xs rounded-3xl p-6 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl mb-3">🔒</div>
+      <h3 id="modal-title" class="text-lg font-bold text-amber-50">Enter Password</h3>
+      <p id="modal-subtitle" class="text-xs text-amber-100/60 mt-1 mb-4">Authorization required to continue.</p>
+      <form id="modal-password-form" class="space-y-3">
+        <input
+          type="password"
+          id="modal-password-input"
+          required
+          autocomplete="off"
+          placeholder="Password"
+          class="w-full px-4 py-3 rounded-xl bg-black/50 border border-amber-500/25 text-center text-amber-50 placeholder-amber-100/30 focus:outline-none focus:border-amber-400 text-sm tracking-widest"
+        />
+        <div class="flex gap-2">
+          <button
+            type="button"
+            id="modal-cancel-btn"
+            class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-amber-100/80 text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold cursor-pointer"
+          >
+            Confirm
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (History Delete / Reset) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-xs rounded-3xl p-6 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-xl mb-3">⚠️</div>
+      <h3 id="confirm-title" class="text-lg font-bold text-amber-50">Are you sure?</h3>
+      <p id="confirm-message" class="text-xs text-amber-100/65 mt-1 mb-5">This action cannot be undone.</p>
+      <div class="flex gap-2">
+        <button
+          id="confirm-cancel-btn"
+          class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-amber-100/80 text-xs font-semibold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-ok-btn"
+          class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2 w-[90%] max-w-sm"></div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      deleteDoc,
+      getDocs,
+      onSnapshot,
+      increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAEW2VNR2VttvM_rq8w1TLfyTSBKkA3UII",
+      authDomain: "mahadev-cafe.firebaseapp.com",
+      projectId: "mahadev-cafe",
+      storageBucket: "mahadev-cafe.firebasestorage.app",
+      messagingSenderId: "23613755437",
+      appId: "1:23613755437:web:8c2f7f7527c60b595428a4",
+      measurementId: "G-0LEQES2BXV"
+    };
+
+    const FIXED_PASSWORD = "1617";
+    const MAX_STAMPS = 7;
+    const STORAGE_KEY_CUSTOMERS = "mahadev_cafe_customers_v1";
+    const STORAGE_KEY_META = "mahadev_cafe_meta_v1";
+    const STORAGE_KEY_SESSION = "mahadev_cafe_session_phone";
+
+    let db = null;
+    let useCloud = false;
+    let customersMap = {};
+    let totalBurgersRedeemed = 0;
+    let currentPhone = localStorage.getItem(STORAGE_KEY_SESSION) || null;
+    let modalCallback = null;
+    let confirmCallback = null;
+
+    // Elements
+    const authView = document.getElementById("auth-view");
+    const cardView = document.getElementById("card-view");
+    const ownerView = document.getElementById("owner-view");
+    const loginForm = document.getElementById("login-form");
+    const nameInput = document.getElementById("customer-name");
+    const phoneInput = document.getElementById("customer-phone");
+    const displayName = document.getElementById("display-name");
+    const displayPhone = document.getElementById("display-phone");
+    const progressText = document.getElementById("progress-text");
+    const progressBar = document.getElementById("progress-bar");
+    const stampsGrid = document.getElementById("stamps-grid");
+    const statusBanner = document.getElementById("status-banner");
+    const actionBtn = document.getElementById("action-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const ownerLoginOpenBtn = document.getElementById("owner-login-open-btn");
+    const ownerLogoutBtn = document.getElementById("owner-logout-btn");
+    const syncDot = document.getElementById("sync-dot");
+    const syncStatus = document.getElementById("sync-status");
+    const statCustomers = document.getElementById("stat-customers");
+    const statBurgers = document.getElementById("stat-burgers");
+    const statActive = document.getElementById("stat-active");
+    const searchCustomers = document.getElementById("search-customers");
+    const customerList = document.getElementById("customer-list");
+    const filteredCount = document.getElementById("filtered-count");
+
+    const passwordModal = document.getElementById("password-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalSubtitle = document.getElementById("modal-subtitle");
+    const modalPasswordForm = document.getElementById("modal-password-form");
+    const modalPasswordInput = document.getElementById("modal-password-input");
+    const modalCancelBtn = document.getElementById("modal-cancel-btn");
+
+    const confirmModal = document.getElementById("confirm-modal");
+    const confirmTitle = document.getElementById("confirm-title");
+    const confirmMessage = document.getElementById("confirm-message");
+    const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+    const confirmOkBtn = document.getElementById("confirm-ok-btn");
+
+    // Helpers
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colorClasses =
+        type === "success"
+          ? "bg-emerald-950/95 border-emerald-500/50 text-emerald-200"
+          : type === "error"
+          ? "bg-red-950/95 border-red-500/50 text-red-200"
+          : "bg-stone-900/95 border-amber-500/40 text-amber-100";
+      el.className = `toast-enter px-4 py-3 rounded-xl border text-xs font-medium text-center shadow-xl ${colorClasses}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function setSyncBadge(state) {
+      if (state === "live") {
+        syncDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        syncStatus.className = "text-[11px] text-emerald-300 font-medium";
+        syncStatus.textContent = "Cloud Live";
+      } else if (state === "reconnecting") {
+        syncDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        syncStatus.className = "text-[11px] text-amber-300 font-medium";
+        syncStatus.textContent = "Reconnecting";
+      } else {
+        syncDot.className = "w-2 h-2 rounded-full bg-stone-400";
+        syncStatus.className = "text-[11px] text-stone-300 font-medium";
+        syncStatus.textContent = "Local Mode";
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customersMap));
+      localStorage.setItem(STORAGE_KEY_META, JSON.stringify({ totalBurgersRedeemed }));
+    }
+
+    function loadLocal() {
+      try {
+        customersMap = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOMERS) || "{}");
+        const meta = JSON.parse(localStorage.getItem(STORAGE_KEY_META) || "{}");
+        totalBurgersRedeemed = Number(meta.totalBurgersRedeemed || 0);
+      } catch {
+        customersMap = {};
+        totalBurgersRedeemed = 0;
+      }
+    }
+
+    function openPasswordModal(title, subtitle, onSuccess) {
+      modalTitle.textContent = title;
+      modalSubtitle.textContent = subtitle;
+      modalPasswordInput.value = "";
+      modalCallback = onSuccess;
+      passwordModal.classList.remove("hidden");
+      setTimeout(() => modalPasswordInput.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      passwordModal.classList.add("hidden");
+      modalCallback = null;
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      confirmTitle.textContent = title;
+      confirmMessage.textContent = message;
+      confirmCallback = onConfirm;
+      confirmModal.classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      confirmModal.classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    // View Switching
+    function showView(viewName) {
+      authView.classList.add("hidden");
+      cardView.classList.add("hidden");
+      ownerView.classList.add("hidden");
+      if (viewName === "auth") authView.classList.remove("hidden");
+      if (viewName === "card") cardView.classList.remove("hidden");
+      if (viewName === "owner") ownerView.classList.remove("hidden");
+    }
+
+    // Render Customer Card
+    function renderCard() {
+      if (!currentPhone || !customersMap[currentPhone]) {
+        showView("auth");
+        return;
+      }
+      const customer = customersMap[currentPhone];
+      const stamps = Math.min(Number(customer.stamps || 0), MAX_STAMPS);
+      const today = getTodayDateStr();
+      const claimedToday = customer.lastStampDate === today;
+
+      displayName.textContent = customer.name;
+      displayPhone.textContent = `+91 ${customer.phone}`;
+      progressText.textContent = `${stamps} / ${MAX_STAMPS} Stamps`;
+      progressBar.style.width = `${(stamps / MAX_STAMPS) * 100}%`;
+
+      stampsGrid.innerHTML = "";
+      for (let i = 1; i <= MAX_STAMPS; i++) {
+        const isUnlocked = i <= stamps;
+        const isNext = i === stamps + 1 && !claimedToday && stamps < MAX_STAMPS;
+        const isFinal = i === MAX_STAMPS;
+        const slot = document.createElement("div");
+        slot.className = `stamp-slot rounded-2xl border aspect-square flex flex-col items-center justify-center p-1 select-none ${
+          isUnlocked ? "stamp-active" : "stamp-locked"
+        } ${isNext ? "stamp-pulse border-amber-400/70 text-amber-300" : ""} ${
+          isFinal ? "col-span-2 aspect-auto h-full min-h-[68px]" : ""
+        }`;
+        if (isFinal) {
+          slot.innerHTML = `
+            <span class="text-xl leading-none">${isUnlocked ? "🍔" : "🎁"}</span>
+            <span class="text-[11px] font-bold mt-1">${isUnlocked ? "FREE BURGER!" : "Level 7 • Free"}</span>
+          `;
+        } else {
+          slot.innerHTML = `
+            <span class="text-lg leading-none">${isUnlocked ? "✓" : i}</span>
+            <span class="text-[10px] font-semibold mt-0.5">${isUnlocked ? "Done" : `Level ${i}`}</span>
+          `;
+        }
+        stampsGrid.appendChild(slot);
+      }
+
+      if (stamps >= MAX_STAMPS) {
+        statusBanner.className = "rounded-2xl p-4 text-center mb-4 bg-emerald-500/15 border border-emerald-400/40";
+        statusBanner.innerHTML = `
+          <p class="text-base font-extrabold text-emerald-300">🎉 Free Burger Unlocked!</p>
+          <p class="text-xs text-emerald-100/80 mt-0.5">Show this card at the counter to claim your reward.</p>
+        `;
+        statusBanner.classList.remove("hidden");
+        actionBtn.textContent = "Redeem Free Burger";
+        actionBtn.disabled = false;
+        actionBtn.className = "w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-stone-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer";
+      } else if (claimedToday) {
+        statusBanner.className = "rounded-2xl p-3 text-center mb-4 bg-amber-500/10 border border-amber-500/30";
+        statusBanner.innerHTML = `<p class="text-xs font-semibold text-amber-300">Claimed Today — Come back tomorrow</p>`;
+        statusBanner.classList.remove("hidden");
+        actionBtn.textContent = "Claimed Today ✓";
+        actionBtn.disabled = true;
+        actionBtn.className = "w-full py-3.5 rounded-xl bg-white/10 text-amber-100/50 font-bold text-sm cursor-not-allowed";
+      } else {
+        statusBanner.classList.add("hidden");
+        actionBtn.textContent = `Unlock Stamp (Level ${stamps + 1})`;
+        actionBtn.disabled = false;
+        actionBtn.className = "w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer";
+      }
+    }
+
+    // Render Owner Dashboard
+    function renderOwnerDashboard() {
+      const list = Object.values(customersMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const activeCount = list.filter((c) => Number(c.stamps || 0) > 0).length;
+
+      statCustomers.textContent = list.length;
+      statBurgers.textContent = totalBurgersRedeemed;
+      statActive.textContent = activeCount;
+
+      const query = (searchCustomers.value || "").trim().toLowerCase();
+      const filtered = list.filter(
+        (c) =>
+          (c.name || "").toLowerCase().includes(query) ||
+          (c.phone || "").includes(query)
+      );
+      filteredCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        customerList.innerHTML = `<p class="text-center text-xs text-amber-100/40 py-6">No matching customers found.</p>`;
+        return;
+      }
+
+      const today = getTodayDateStr();
+      customerList.innerHTML = "";
+      filtered.forEach((c) => {
+        const isToday = c.lastStampDate === today;
+        const lastStampLabel = c.lastStampDate
+          ? `${c.lastStampDate}${isToday ? " (Today)" : ""}`
+          : "No stamps yet";
+        const row = document.createElement("div");
+        row.className = "px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-white/[0.03] transition";
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-amber-50 truncate">${escapeHtml(c.name)}</p>
+            <p class="text-[11px] text-amber-100/55">+91 ${escapeHtml(c.phone)} • Last: ${escapeHtml(lastStampLabel)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+              Number(c.stamps || 0) >= MAX_STAMPS
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+            }">${Number(c.stamps || 0)}/${MAX_STAMPS}</span>
+            <button
+              data-delete-phone="${escapeHtml(c.phone)}"
+              title="Delete Customer"
+              class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-300 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `;
+        row.querySelector("button[data-delete-phone]").addEventListener("click", () => {
+          openConfirmModal(
+            "Delete Customer?",
+            `Remove ${c.name} (+91 ${c.phone}) from records?`,
+            () => deleteCustomer(c.phone)
+          );
+        });
+        customerList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Cloud + Local Operations
+    async function saveCustomer(customer) {
+      customersMap[customer.phone] = customer;
+      saveLocal();
+      if (useCloud && db) {
+        try {
+          await setDoc(doc(db, "customers", customer.phone), customer, { merge: true });
+        } catch {
+          setSyncBadge("reconnecting");
+        }
+      }
+      if (!cardView.classList.contains("hidden")) renderCard();
+      if (!ownerView.classList.contains("hidden")) renderOwnerDashboard();
+    }
+
+    async function incrementBurgerCount() {
+      totalBurgersRedeemed += 1;
+      saveLocal();
+      if (useCloud && db) {
+        try {
+          await setDoc(
+            doc(db, "cafeMeta", "settings"),
+            { totalBurgersRedeemed: increment(1) },
+            { merge: true }
+          );
+        } catch {
+          setSyncBadge("reconnecting");
+        }
+      }
+    }
+
+    async function deleteCustomer(phone) {
+      delete customersMap[phone];
+      if (currentPhone === phone) {
+        currentPhone = null;
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+      }
+      saveLocal();
+      if (useCloud && db) {
+        try {
+          await deleteDoc(doc(db, "customers", phone));
+        } catch {
+          showToast("Failed to delete from cloud.", "error");
+        }
+      }
+      renderOwnerDashboard();
+      showToast("Customer deleted.", "success");
+    }
+
+    async function deleteAllCustomers() {
+      const phones = Object.keys(customersMap);
+      customersMap = {};
+      currentPhone = null;
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      saveLocal();
+      if (useCloud && db) {
+        try {
+          const snap = await getDocs(collection(db, "customers"));
+          const deletions = [];
+          snap.forEach((d) => deletions.push(deleteDoc(doc(db, "customers", d.id))));
+          await Promise.all(deletions);
+        } catch {
+          showToast("Cloud delete encountered an error.", "error");
+        }
+      }
+      renderOwnerDashboard();
+      showToast(`Deleted ${phones.length} customer records.`, "success");
+    }
+
+    async function resetBurgerCount() {
+      totalBurgersRedeemed = 0;
+      saveLocal();
+      if (useCloud && db) {
+        try {
+          await setDoc(doc(db, "cafeMeta", "settings"), { totalBurgersRedeemed: 0 }, { merge: true });
+        } catch {
+          showToast("Cloud reset encountered an error.", "error");
+        }
+      }
+      renderOwnerDashboard();
+      showToast("Free burger count reset to 0.", "success");
+    }
+
+    async function fullFactoryReset() {
+      await deleteAllCustomers();
+      await resetBurgerCount();
+      showToast("Full factory reset completed.", "success");
+    }
+
+    // Event Listeners
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim().replace(/\D/g, "");
+      if (!name || phone.length !== 10) {
+        showToast("Please enter a valid name and 10-digit mobile number.", "error");
+        return;
+      }
+
+      currentPhone = phone;
+      localStorage.setItem(STORAGE_KEY_SESSION, phone);
+
+      if (useCloud && db && !customersMap[phone]) {
+        try {
+          const existingSnap = await getDoc(doc(db, "customers", phone));
+          if (existingSnap.exists()) {
+            customersMap[phone] = existingSnap.data();
+          }
+        } catch {
+          // continue with local fallback
+        }
+      }
+
+      const existing = customersMap[phone];
+      const customer = existing
+        ? { ...existing, name, updatedAt: Date.now() }
+        : {
+            name,
+            phone,
+            stamps: 0,
+            lastStampDate: null,
+            burgersClaimed: 0,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+
+      await saveCustomer(customer);
+      showView("card");
+      renderCard();
+      showToast(`Welcome, ${name}!`, "success");
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      currentPhone = null;
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      showView("auth");
+    });
+
+    actionBtn.addEventListener("click", () => {
+      if (!currentPhone || !customersMap[currentPhone]) return;
+      const customer = customersMap[currentPhone];
+      const stamps = Number(customer.stamps || 0);
+      const today = getTodayDateStr();
+
+      if (stamps >= MAX_STAMPS) {
+        openPasswordModal(
+          "Redeem Free Burger",
+          "Enter password to confirm burger redemption and reset card.",
+          async () => {
+            const updated = {
+              ...customer,
+              stamps: 0,
+              lastStampDate: null,
+              burgersClaimed: Number(customer.burgersClaimed || 0) + 1,
+              updatedAt: Date.now()
+            };
+            await saveCustomer(updated);
+            await incrementBurgerCount();
+            showToast("Free Burger redeemed! Card reset to Level 0.", "success");
+          }
+        );
+      } else {
+        if (customer.lastStampDate === today) {
+          showToast("Today's stamp has already been claimed! Please come back tomorrow.", "error");
+          return;
+        }
+        openPasswordModal(
+          `Unlock Level ${stamps + 1}`,
+          "Enter password to add today's stamp.",
+          async () => {
+            const updated = {
+              ...customer,
+              stamps: stamps + 1,
+              lastStampDate: today,
+              updatedAt: Date.now()
+            };
+            await saveCustomer(updated);
+            if (updated.stamps >= MAX_STAMPS) {
+              showToast("Congratulations! You unlocked a Free Burger!", "success");
+            } else {
+              showToast(`Level ${updated.stamps} unlocked!`, "success");
+            }
+          }
+        );
+      }
+    });
+
+    ownerLoginOpenBtn.addEventListener("click", () => {
+      openPasswordModal("Owner Login", "Enter password to open the dashboard.", () => {
+        showView("owner");
+        renderOwnerDashboard();
+      });
+    });
+
+    ownerLogoutBtn.addEventListener("click", () => {
+      if (currentPhone && customersMap[currentPhone]) {
+        showView("card");
+        renderCard();
+      } else {
+        showView("auth");
+      }
+    });
+
+    searchCustomers.addEventListener("input", renderOwnerDashboard);
+
+    document.getElementById("btn-delete-all-customers").addEventListener("click", () => {
+      openConfirmModal(
+        "Delete All Customers?",
+        "This will permanently delete all registered customer records.",
+        deleteAllCustomers
+      );
+    });
+
+    document.getElementById("btn-reset-burgers").addEventListener("click", () => {
+      openConfirmModal(
+        "Reset Burger Count?",
+        "This will set the total free burgers counter back to 0.",
+        resetBurgerCount
+      );
+    });
+
+    document.getElementById("btn-factory-reset").addEventListener("click", () => {
+      openConfirmModal(
+        "Full Factory Reset?",
+        "This will delete all customers and reset the burger counter to 0.",
+        fullFactoryReset
+      );
+    });
+
+    modalPasswordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = modalPasswordInput.value.trim();
+      if (entered === FIXED_PASSWORD) {
+        const cb = modalCallback;
+        closePasswordModal();
+        if (cb) cb();
+      } else {
+        showToast("Incorrect password. Please try again.", "error");
+        modalPasswordInput.value = "";
+        modalPasswordInput.focus();
+      }
+    });
+
+    modalCancelBtn.addEventListener("click", closePasswordModal);
+    confirmCancelBtn.addEventListener("click", closeConfirmModal);
+    confirmOkBtn.addEventListener("click", () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (cb) cb();
+    });
+
+    // Initialize App
+    loadLocal();
+    if (currentPhone && customersMap[currentPhone]) {
+      showView("card");
+      renderCard();
+    } else {
+      showView("auth");
+    }
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      useCloud = true;
+      setSyncBadge("reconnecting");
+
+      onSnapshot(
+        collection(db, "customers"),
+        (snapshot) => {
+          const nextMap = {};
+          snapshot.forEach((d) => {
+            nextMap[d.id] = { phone: d.id, ...d.data() };
+          });
+          customersMap = nextMap;
+          saveLocal();
+          setSyncBadge("live");
+          if (!cardView.classList.contains("hidden")) renderCard();
+          if (!ownerView.classList.contains("hidden")) renderOwnerDashboard();
+        },
+        () => {
+          setSyncBadge("local");
+        }
+      );
+
+      onSnapshot(
+        doc(db, "cafeMeta", "settings"),
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            totalBurgersRedeemed = Number(data.totalBurgersRedeemed || 0);
+            saveLocal();
+            if (!ownerView.classList.contains("hidden")) renderOwnerDashboard();
+          }
+          setSyncBadge("live");
+        },
+        () => {
+          setSyncBadge("local");
+        }
+      );
+    } catch {
+      useCloud = false;
+      setSyncBadge("local");
+    }
+  </script>
+</body>
+</html>
